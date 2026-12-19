@@ -214,3 +214,13 @@ def test_web_search_parses_serpapi(tmp_path):
     matches = find_web_matches("ab" * 16, settings, client=http)
     assert seen["url"] == f"https://pp.example/images/{'ab' * 16}.jpg"
     assert [m.url for m in matches] == ["https://a.example/1"]
+
+
+def test_upload_limit(client, settings):
+    settings.max_upload_mb = 0.5
+    page = client.get("/")
+    assert 'data-max-bytes="524288"' in page.text
+    assert "up to 0.5 MB" in page.text
+    response = upload(client, b"x" * 524289)
+    assert response.status_code == 413
+    assert "0.5 MB" in response.json()["detail"]

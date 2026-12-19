@@ -16,14 +16,26 @@
 <div class="card">
   <form class="upload" method="post" action="/analyze" enctype="multipart/form-data"
         onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='Analysing... this can take up to a minute';">
-    <label>Image (JPEG, PNG, WebP, up to {{ settings.max_upload_mb|round|int }} MB)
-      <input type="file" name="image" accept="image/*" required>
+    <label>Image (JPEG, PNG, WebP, up to {{ "%g"|format(settings.max_upload_mb) }} MB)
+      <input type="file" name="image" accept="image/*" required
+             data-max-bytes="{{ (settings.max_upload_mb * 1024 * 1024)|int }}">
     </label>
     <label>Hint (optional, e.g. "taken in 2019, somewhere in Europe")
       <input type="text" name="hint" maxlength="500">
     </label>
     <div><button type="submit">Analyse</button></div>
   </form>
+  <script>
+    const imageInput = document.querySelector('form.upload input[name="image"]');
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      const tooLarge = file && file.size > Number(imageInput.dataset.maxBytes);
+      imageInput.setCustomValidity(tooLarge
+        ? 'Choose an image up to {{ "%g"|format(settings.max_upload_mb) }} MB.'
+        : '');
+      if (tooLarge) imageInput.reportValidity();
+    });
+  </script>
   <p class="muted" style="font-size:13px;margin-bottom:0">
     Metadata (EXIF, GPS) is stripped before the image is stored or sent to the model.
     {% if settings.retention_hours > 0 %}Stored images are deleted after {{ settings.retention_hours|round|int }} hours; text results are kept until you delete them.
