@@ -169,6 +169,35 @@ def create_app(
             request, "result.html", {"a": analysis, "r": result, "points": points}
         )
 
+    @app.get("/a/{analysis_id}/download/{kind}", include_in_schema=False)
+    def download(analysis_id: str, kind: str, _: None = Depends(require_ui)):
+        analysis = service.db.get(analysis_id)
+        if analysis is None or kind not in ("json", "geojson"):
+            raise HTTPException(404, "Not found")
+        data = analysis.to_dict()
+        media_type = "application/json"
+        if kind == "geojson":
+            result = data["result"] or {}
+            features = [
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [p["lng"], p["lat"]]},
+                    "properties": {key: p.get(key) for key in ("name", "confidence", "reasoning")},
+                }
+                for p in result.get("locations", []) + result.get("landmarks", [])
+                if p.get("lat") is not None and p.get("lng") is not None
+            ]
+            data = {"type": "FeatureCollection", "features": features}
+            media_type = "application/geo+json"
+        return JSONResponse(
+            data,
+            media_type=media_type,
+            headers={
+                "Content-Disposition": f'attachment; filename="analysis-{analysis.id}.{kind}"',
+                "Cache-Control": "no-store",
+            },
+        )
+
     @app.post("/a/{analysis_id}/delete", include_in_schema=False)
     def delete_form(analysis_id: str, _: None = Depends(require_ui)):
         service.delete(analysis_id)

@@ -127,6 +127,44 @@ def test_web_form_flow(client):
     assert "error=" in bad.headers["location"]
 
 
+def test_analysis_downloads(client, fake_client):
+    tower = {"name": "Tower", "lat": 51.5, "lng": 0, "confidence": 0.7, "reasoning": "Clock"}
+    fake_client.chat.completions.reply = {**SAMPLE_REPLY, "landmarks": [tower]}
+    analysis = upload(client).json()
+    page = f"/a/{analysis['id']}"
+    html = client.get(page).text
+    for kind in ("json", "geojson"):
+        assert f'href="{page}/download/{kind}"' in html
+        response = client.get(f"{page}/download/{kind}")
+        assert response.status_code == 200
+        assert response.headers["content-disposition"] == (
+            f'attachment; filename="analysis-{analysis["id"]}.{kind}"'
+        )
+        if kind == "json":
+            assert response.json() == analysis
+        else:
+            assert response.headers["content-type"] == "application/geo+json"
+            collection = response.json()
+            assert collection["type"] == "FeatureCollection"
+            location, landmark = collection["features"]
+            assert location["geometry"] == {"type": "Point", "coordinates": [-0.1246, 51.5007]}
+            assert landmark == {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [0, 51.5]},
+                "properties": {"name": "Tower", "confidence": 0.7, "reasoning": "Clock"},
+            }
+
+
+def test_geojson_without_coordinates(client, fake_client):
+    fake_client.chat.completions.reply = {**SAMPLE_REPLY, "locations": []}
+    analysis_id = upload(client).json()["id"]
+    assert client.get(f"/a/{analysis_id}/download/geojson").json() == {
+        "type": "FeatureCollection",
+        "features": [],
+    }
+    assert client.get("/a/missing/download/geojson").status_code == 404
+
+
 def test_invalid_upload_rejected(client):
     assert upload(client, data=b"definitely not an image").status_code == 400
 
@@ -156,6 +194,9 @@ def test_token_auth(tmp_path):
     with TestClient(app) as c:
         assert upload(c).status_code == 401
         assert c.get("/", follow_redirects=False).headers["location"] == "/login"
+        for kind in ("json", "geojson"):
+            response = c.get(f"/a/example/download/{kind}", follow_redirects=False)
+            assert response.headers["location"] == "/login"
         c.headers["Authorization"] = "Bearer s3cret"
         assert upload(c).status_code == 201
         del c.headers["Authorization"]
