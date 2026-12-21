@@ -40,3 +40,9 @@ CI runs the same commands on Python 3.11, 3.12 and 3.13 and builds the Docker im
 
 Open an issue with what you did, what you expected, and what happened. Include the
 model and provider you used. Do not attach images you do not have the right to share.
+
+## Releasing
+
+1. Move the `[Unreleased]` entries in `CHANGELOG.md` under a new `## [X.Y.Z] - YYYY-MM-DD` heading and set the same version in `pyproject.toml`.
+2. Commit, then tag and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The Release workflow creates the GitHub Release with that changelog section as its notes. It fails if the section is missing.

@@ -1,5 +1,7 @@
 # placeprobe
 
+[![CI](https://github.com/Skelf-Research/placeprobe/actions/workflows/ci.yml/badge.svg)](https://github.com/Skelf-Research/placeprobe/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/Skelf-Research/placeprobe)](LICENSE)
+
 placeprobe is a small self-hosted web app and API that asks a vision model where a
 photo was probably taken. You upload an image and get back the model's best guesses
 for the location and any landmarks, the visible clues it used, a confidence score for
