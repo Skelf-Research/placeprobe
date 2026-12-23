@@ -17,4 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download one analysis as JSON or GeoJSON from the result page.
 - Configured image size limit is checked before the form is submitted.
 
+### Fixed
+
+- Transparent palette PNGs are flattened onto white, like other transparent images, instead of black (#17).
+
 [Unreleased]: https://github.com/Skelf-Research/placeprobe/commits/main
