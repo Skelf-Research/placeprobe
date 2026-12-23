@@ -90,7 +90,7 @@
   <thead><tr><th>Title</th><th>Site</th></tr></thead>
   <tbody>
   {% for m in r.web_matches %}
-    <tr><td><a href="{{ m.url }}" rel="noopener noreferrer nofollow" target="_blank">{{ m.title or m.url }}</a></td><td>{{ m.source or "" }}</td></tr>
+    <tr><td>{% if m.url.lower().startswith(("http://", "https://")) %}<a href="{{ m.url }}" rel="noopener noreferrer nofollow" target="_blank">{{ m.title or m.url }}</a>{% else %}{{ m.title or m.url }}{% endif %}</td><td>{{ m.source or "" }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

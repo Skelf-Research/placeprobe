@@ -1,4 +1,5 @@
 import io
+import json
 from datetime import timedelta
 
 import httpx
@@ -255,6 +256,56 @@ def test_web_search_parses_serpapi(tmp_path):
     matches = find_web_matches("ab" * 16, settings, client=http)
     assert seen["url"] == f"https://pp.example/images/{'ab' * 16}.jpg"
     assert [m.url for m in matches] == ["https://a.example/1"]
+
+
+def test_web_search_keeps_only_http_links(tmp_path):
+    settings = make_settings(
+        tmp_path, SERPAPI_API_KEY="k", PLACEPROBE_PUBLIC_BASE_URL="https://pp.example"
+    )
+    links = [
+        "https://ok.example/a",
+        "http://ok.example/b",
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        " javascript:alert(1)",
+        "data:text/html,hi",
+        "//no-scheme.example/",
+        "/relative",
+        123,
+    ]
+
+    def handler(request):
+        return httpx.Response(
+            200, json={"visual_matches": [{"title": "t", "link": link} for link in links]}
+        )
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    matches = find_web_matches("ab" * 16, settings, client=http)
+    assert [m.url for m in matches] == ["https://ok.example/a", "http://ok.example/b"]
+
+
+def test_result_page_links_only_http_urls(tmp_path):
+    settings = make_settings(tmp_path)
+    app = create_app(settings, client=FakeClient())
+    service = app.state.service
+    analysis = service.analyze(jpeg_with_gps())
+    with service.db.session() as s:
+        row = s.get(Analysis, analysis.id)
+        row.result_json = json.dumps(
+            {
+                **row.result,
+                "web_matches": [
+                    {"title": "Good", "url": "https://ok.example/x", "source": "ok"},
+                    {"title": "Bad", "url": "javascript:alert(1)", "source": "bad"},
+                ],
+            }
+        )
+        s.commit()
+    with TestClient(app) as c:
+        html = c.get(f"/a/{analysis.id}").text
+    assert 'href="https://ok.example/x"' in html
+    assert 'href="javascript:' not in html
+    assert "Bad" in html
 
 
 def test_upload_limit(client, settings):

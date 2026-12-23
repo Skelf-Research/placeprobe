@@ -8,6 +8,7 @@ random 128-bit id and the file is removed when retention expires.
 from __future__ import annotations
 
 import logging
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -17,6 +18,17 @@ from .config import Settings
 log = logging.getLogger(__name__)
 
 SERPAPI_URL = "https://serpapi.com/search.json"
+
+
+def is_http_url(url: object) -> bool:
+    """True only for absolute http(s) URLs with a host."""
+    if not isinstance(url, str) or url != url.strip():
+        return False
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    return parts.scheme.lower() in ("http", "https") and bool(parts.netloc)
 
 
 def find_web_matches(
@@ -40,7 +52,7 @@ def find_web_matches(
             client.close()
     matches = []
     for item in data.get("visual_matches", [])[:limit]:
-        if item.get("link"):
+        if is_http_url(item.get("link")):
             matches.append(
                 WebMatch(title=item.get("title"), url=item["link"], source=item.get("source"))
             )
