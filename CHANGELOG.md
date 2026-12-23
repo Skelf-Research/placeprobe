@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Reverse image search results are kept only when their link is an absolute `http`/`https` URL, and the result page renders any other stored URL as plain text instead of a link.
+
 ### Added
 
 - Self-hosted web app and API that asks a vision model where a photo was probably taken, with locations, landmarks, visible clues, confidence and caveats.
