@@ -188,7 +188,13 @@ def analyze_image(
         except Exception as exc2:
             raise AnalysisError(f"Model request failed: {exc2}") from exc2
 
-    content = response.choices[0].message.content
+    choices = getattr(response, "choices", None)
+    if not isinstance(choices, list) or not choices:
+        raise AnalysisError("Model returned no choices")
+    message = getattr(choices[0], "message", None)
+    content = getattr(message, "content", None)
+    if not isinstance(content, str) or not content.strip():
+        raise AnalysisError("Model returned no text message")
     data = extract_json(content)
     data.pop("web_matches", None)  # only filled from a real search provider
     try:

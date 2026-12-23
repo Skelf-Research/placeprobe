@@ -59,6 +59,10 @@ class Service:
             log.warning("Analysis %s failed: %s", analysis.id, exc)
             analysis.status = "failed"
             analysis.error = str(exc)
+        except Exception:
+            log.exception("Unexpected error during analysis %s", analysis.id)
+            analysis.status = "failed"
+            analysis.error = "Unexpected error during analysis"
 
         if self.settings.retention_hours <= 0:
             self.store.delete(analysis.id)
