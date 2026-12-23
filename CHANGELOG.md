@@ -17,4 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Download one analysis as JSON or GeoJSON from the result page.
 - Configured image size limit is checked before the form is submitted.
 
+### Fixed
+
+- Null summaries, list-shaped caveats, single clue strings and numeric place text are normalized instead of failing the analysis (#15).
+- NaN and infinite model confidences are shown as 0%, not 100% (#14).
+
 [Unreleased]: https://github.com/Skelf-Research/placeprobe/commits/main
