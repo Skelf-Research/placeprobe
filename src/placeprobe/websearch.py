@@ -8,6 +8,7 @@ random 128-bit id and the file is removed when retention expires.
 from __future__ import annotations
 
 import logging
+from urllib.parse import quote, quote_plus
 
 import httpx
 
@@ -38,6 +39,19 @@ def find_web_matches(
     finally:
         if own:
             client.close()
+    if "error" in data:
+        error = data["error"]
+        message = error if isinstance(error, str) and error.strip() else "Provider error"
+        for request_value in (image_url, image_id, settings.serpapi_api_key):
+            if request_value:
+                for form in (
+                    request_value,
+                    quote(request_value, safe=""),
+                    quote_plus(request_value),
+                ):
+                    message = message.replace(form, "[redacted]")
+        log.warning("Reverse image search returned an error: %s", " ".join(message.splitlines()))
+        return []
     matches = []
     for item in data.get("visual_matches", [])[:limit]:
         if item.get("link"):

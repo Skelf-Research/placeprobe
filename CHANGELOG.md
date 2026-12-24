@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Log SerpApi errors returned in successful HTTP responses and redact request credentials and image URLs (#22).
+
 ### Added
 
 - Self-hosted web app and API that asks a vision model where a photo was probably taken, with locations, landmarks, visible clues, confidence and caveats.
@@ -16,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional API token, configurable image retention and SQLite storage.
 - Download one analysis as JSON or GeoJSON from the result page.
 - Configured image size limit is checked before the form is submitted.
+- `placeprobe --version` prints the installed version (#24).
+
+### Fixed
+
+- Transparent palette PNGs are flattened onto white, like other transparent images, instead of black (#17).
+
+### Fixed
+
+- Reject non-positive image size, upload limit and request timeout settings at startup (#19).
 
 ### Fixed
 

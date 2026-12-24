@@ -7,12 +7,15 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="placeprobe",
         description="Ask a vision model where a photo was likely taken.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     serve = sub.add_parser("serve", help="run the web UI and API")

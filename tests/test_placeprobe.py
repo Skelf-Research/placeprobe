@@ -257,6 +257,25 @@ def test_web_search_parses_serpapi(tmp_path):
     assert [m.url for m in matches] == ["https://a.example/1"]
 
 
+def test_web_search_logs_provider_error_with_request_data_redacted(tmp_path, caplog):
+    key = "fixture-private-key"
+    base = "https://pp.example"
+    image_id = "ab" * 16
+    image_url = f"{base}/images/{image_id}.jpg"
+    settings = make_settings(tmp_path, SERPAPI_API_KEY=key, PLACEPROBE_PUBLIC_BASE_URL=base)
+
+    def handler(request):
+        return httpx.Response(200, json={"error": f"Invalid API key. Request: {request.url}"})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+        assert find_web_matches(image_id, settings, client=http) == []
+
+    assert "Reverse image search returned an error: Invalid API key." in caplog.text
+    assert key not in caplog.text
+    assert image_url not in caplog.text
+    assert image_id not in caplog.text
+
+
 def test_upload_limit(client, settings):
     settings.max_upload_mb = 0.5
     page = client.get("/")

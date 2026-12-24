@@ -14,13 +14,13 @@ class Settings(BaseSettings):
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")
     openai_base_url: str | None = Field(default=None, alias="OPENAI_BASE_URL")
     model: str = Field(default="gpt-4o", alias="PLACEPROBE_MODEL")
-    request_timeout: float = Field(default=120.0, alias="PLACEPROBE_REQUEST_TIMEOUT")
+    request_timeout: float = Field(default=120.0, alias="PLACEPROBE_REQUEST_TIMEOUT", gt=0)
 
     # Storage
     data_dir: Path = Field(default=Path("./data"), alias="PLACEPROBE_DATA_DIR")
-    retention_hours: float = Field(default=24.0, alias="PLACEPROBE_RETENTION_HOURS")
-    max_upload_mb: float = Field(default=15.0, alias="PLACEPROBE_MAX_UPLOAD_MB")
-    max_image_side: int = Field(default=2048, alias="PLACEPROBE_MAX_IMAGE_SIDE")
+    retention_hours: float = Field(default=24.0, alias="PLACEPROBE_RETENTION_HOURS", ge=0)
+    max_upload_mb: float = Field(default=15.0, alias="PLACEPROBE_MAX_UPLOAD_MB", gt=0)
+    max_image_side: int = Field(default=2048, alias="PLACEPROBE_MAX_IMAGE_SIDE", gt=0)
 
     # Optional single shared token. When set, the UI and API require it.
     api_token: str | None = Field(default=None, alias="PLACEPROBE_API_TOKEN")

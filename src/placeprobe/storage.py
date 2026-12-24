@@ -39,12 +39,13 @@ def sanitize_image(data: bytes, max_side: int) -> tuple[bytes, int, int]:
         with Image.open(io.BytesIO(data)) as img:
             img.load()
             img = ImageOps.exif_transpose(img)
-            if img.mode not in ("RGB", "L"):
-                img = img.convert("RGBA") if "A" in img.getbands() else img.convert("RGB")
-                if img.mode == "RGBA":
-                    background = Image.new("RGB", img.size, (255, 255, 255))
-                    background.paste(img, mask=img.getchannel("A"))
-                    img = background
+            if img.has_transparency_data:
+                img = img.convert("RGBA")
+                background = Image.new("RGB", img.size, (255, 255, 255))
+                background.paste(img, mask=img.getchannel("A"))
+                img = background
+            elif img.mode not in ("RGB", "L"):
+                img = img.convert("RGB")
             img.thumbnail((max_side, max_side))
             # Build a fresh image from raw pixels so no info/metadata is carried over.
             clean = Image.frombytes(img.mode, img.size, img.tobytes())
