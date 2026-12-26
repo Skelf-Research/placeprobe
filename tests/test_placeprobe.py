@@ -37,6 +37,34 @@ def test_sanitize_downscales_and_rejects_garbage():
         sanitize_image(b"not an image", max_side=1000)
 
 
+@pytest.mark.parametrize(
+    ("mode", "file_format"), [("I;16", "PNG"), ("I;16B", "TIFF"), ("I", "TIFF")]
+)
+def test_sanitize_scales_grayscale_samples(mode, file_format):
+    source = io.BytesIO()
+    Image.new(mode, (4, 4), 30_000).save(source, format=file_format)
+
+    clean, width, height = sanitize_image(source.getvalue(), max_side=2048)
+
+    assert (width, height) == (4, 4)
+    with Image.open(io.BytesIO(clean)) as image:
+        assert 105 <= image.convert("L").getpixel((0, 0)) <= 130
+
+
+def test_sanitize_scales_samples_above_16_bits():
+    source = io.BytesIO()
+    image = Image.new("I", (16, 8), 2**29)
+    image.paste(2**30 - 1, (8, 0, 16, 8))
+    image.save(source, format="TIFF")
+
+    clean, _, _ = sanitize_image(source.getvalue(), max_side=2048)
+
+    with Image.open(io.BytesIO(clean)) as result:
+        levels = result.convert("L")
+        assert 115 <= levels.getpixel((2, 4)) <= 140
+        assert levels.getpixel((12, 4)) >= 245
+
+
 # --- analyzer -------------------------------------------------------------------
 
 

@@ -40,4 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An empty or unexpected model response marks the analysis as failed instead of leaving it stuck as running (#16).
 
+### Fixed
+
+- Scale high-bit-depth greyscale images to 8 bits to preserve tonal detail (#18).
+
 [Unreleased]: https://github.com/Skelf-Research/placeprobe/commits/main
