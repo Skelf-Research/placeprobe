@@ -111,6 +111,45 @@ A successful analysis returns `201` with a `result` object containing `summary`,
 call fails or returns something unusable, the API returns `502` with `status: failed`
 and an `error` message.
 
+### Summarize saved analyses offline
+
+The API list response is a JSON array. You can count analyses and suggestions locally
+with `jq`; this reads only the file you name and does not call a model or any network
+service. The fixtures in `docs/examples/` contain synthetic data only.
+
+```bash
+jq -e '
+  if type != "array" then error("expected an array of analyses")
+  elif any(.[]; (.result | type) != "object"
+      or (.result.locations | type) != "array"
+      or (.result.landmarks | type) != "array")
+    then error("each analysis must have locations and landmarks arrays")
+  else
+    {
+      analyses: length,
+      location_suggestions: ([.[].result.locations[]] | length),
+      landmark_suggestions: ([.[].result.landmarks[]] | length),
+      analyses_without_locations: ([.[] | select(.result.locations | length == 0)] | length)
+    }
+  end
+' docs/examples/analyses.json
+```
+
+Expected output:
+
+```json
+{
+  "analyses": 2,
+  "location_suggestions": 2,
+  "landmark_suggestions": 1,
+  "analyses_without_locations": 1
+}
+```
+
+An empty array is valid and reports zero counts. Malformed results and non-array
+`locations` or `landmarks` values fail with a generic error; the command does not
+print the input records. This example was checked with jq 1.7.1.
+
 ## How it works
 
 1. The upload is decoded with Pillow and re-encoded as a plain JPEG. This drops all
