@@ -1,0 +1,23 @@
+[
+  {
+    "id": "synthetic-analysis-one",
+    "status": "completed",
+    "result": {
+      "locations": [
+        { "name": "SYNTHETIC_PLACE_NAME_DO_NOT_PRINT", "confidence": 0.8 },
+        { "name": "Synthetic second place", "confidence": 0.4 }
+      ],
+      "landmarks": [
+        { "name": "Synthetic landmark", "confidence": 0.6 }
+      ]
+    }
+  },
+  {
+    "id": "synthetic-analysis-two",
+    "status": "completed",
+    "result": {
+      "locations": [],
+      "landmarks": []
+    }
+  }
+]
